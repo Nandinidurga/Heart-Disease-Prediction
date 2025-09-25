@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Heart Disease Predictor</title>
+
+  <!-- Bootstrap CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <!-- Bootstrap Icons (optional) -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+  />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="container py-5">
+    <div class="row mb-4">
+      <div class="col text-center">
+        <h1 class="display-5 text-danger">❤️ Heart Disease Predictor</h1>
+        <p class="text-muted fs-5">Upload your patient data (CSV) and get instant predictions.</p>
+      </div>
+    </div>
+
+    <div class="row justify-content-center mb-5">
+      <div class="col-md-6">
+        <div class="card p-4">
+          <form action="/predict" method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label for="file" class="form-label fw-bold">Select CSV file</label>
+              <input
+                class="form-control"
+                type="file"
+                id="file"
+                name="file"
+                accept=".csv"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-success w-100">
+              <i class="bi bi-upload"></i> Upload & Predict
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {% if tables %}
+    <div class="row mb-5">
+      <div class="col">
+        <div class="card p-4">
+          <h4 class="card-title mb-3 text-primary">📋 Prediction Results</h4>
+          <div class="table-responsive">
+            {{ tables[0] | safe }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card p-4">
+          <h4 class="card-title text-primary mb-3">📊 Prediction Distribution</h4>
+          <div class="chart-container">
+            <canvas id="predChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Bootstrap JS Bundle -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+  ></script>
+
+  {% if counts %}
+  <!-- Chart.js Script -->
+  <script>
+    const ctx = document.getElementById('predChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['No Disease', 'Disease'],
+        datasets: [{
+          label: 'Prediction Count',
+          data: [{{ counts.get(0, 0) }}, {{ counts.get(1, 0) }}],
+          backgroundColor: ['rgba(75,192,192,0.6)', 'rgba(255,99,132,0.6)'],
+          borderColor: ['rgba(75,192,192,1)', 'rgba(255,99,132,1)'],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: 'Number of Patients'
+            }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                return ` ${context.label}: ${context.parsed.y}`;
+              }
+            }
+          }
+        }
+      }
+    });
+  </script>
+  {% endif %}
+</body>
+</html>
